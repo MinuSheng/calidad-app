@@ -1,3 +1,20 @@
+## Mejora UX Login y Resguardo de Turno v4.0.33 - Ojito de Contraseña & Advertencia No Bloqueante de Horario
+- **Fecha y Hora:** 2026-12-30 15:27:57
+- **Versión:** v4.0.33 (versionCode 9)
+- **Qué Cambió:**
+  1. **Icono de Ojito en Contraseña (`index.html`):**
+     * Se envolvió `#operario-password` en `.op-password-wrap` (`position: relative`) añadiendo `padding-right: 48px` y un botón táctil `<button type="button" id="btn-toggle-operario-password">` con SVG inline (ojo abierto / ojo tachado) 100% offline.
+     * Helper `togglePasswordVisibility(inputId, btn)` que alterna `type` entre `password` y `text`, actualiza SVG, `aria-label` y `aria-pressed`, manteniendo intactos el valor, foco y posición del cursor.
+  2. **Advertencia No Bloqueante de Horario al Iniciar Turno (`index.html`):**
+     * Reutilizando la convención oficial (`A`: 07:00-15:00, `B`: 15:00-23:00, `C`: 23:00-07:00, `A+`: 07:00-19:00, `A+B`: 07:00-23:00), al pulsar `⚡ INICIAR TURNO OFICIAL` se verifica la hora local (`HH:MM`) contra el rango del turno seleccionado (`obtenerTurnoEsperadoPorHora`, `horaCoincideConTurno`).
+     * Si no coincide, se abre el modal HTML propio `#shift-schedule-warn-overlay` (sin `alert`/`confirm` nativos bloqueados en `TYPE_APPLICATION_OVERLAY`, optimizado para el panel estrecho de la burbuja flotante) mostrando hora actual, turno seleccionado con su rango, turno esperado con su rango y dos botones táctiles: `Cambiar a [Turno Esperado]` (actualiza `#dd-turno` sin perder los demás campos) y `Sí, iniciar [Turno Seleccionado] igual` (ejecuta el flujo normal `confirmarInicioTurnoOficial`).
+  3. **Bump de Versión y Sincronización:**
+     * `android-bubble-app/app/build.gradle`: `versionCode 9`, `versionName "4.0.33"` preservando `signingConfigs.calidadKey` (`calidad.keystore`).
+     * `.github/workflows/build-apk.yml`: actualizado resumen a `v4.0.33`.
+     * `index.html` (`APP_VERSION = "4.0.33"` + entrada en Historial de Versiones) sincronizado por SHA-256 en `android-bubble-app/app/src/main/assets/index.html`.
+- **Pendientes:**
+  * Evaluar creación de `.gitignore` y migración de `calidad.keystore` / credenciales de firma a GitHub Secrets si el repositorio llegara a hacerse público.
+
 ## Despacho Multifile v4.0.32 - Puente Nativo Gmail Don Milton, Generador In-Memory & Escudo Anti-Olvidos
 - **Fecha y Hora:** 2026-10-29 12:10:00
 - **Versión:** v4.0.32 (versionCode 8)

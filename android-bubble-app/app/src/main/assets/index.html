@@ -300,6 +300,66 @@
         .op-login-input:focus { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.6); }
         .op-login-btn { width: 100%; padding: 15px; margin-top: 4px; border: none; border-radius: 12px; background: linear-gradient(135deg, #6c8ee8, #8b7cf6); color: white; font-size: 1rem; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 8px 20px rgba(108,142,232,0.4); transition: transform 0.15s ease-out; }
         .op-login-btn:active { transform: scale(0.97); }
+        .op-password-wrap { position: relative; width: 100%; margin-bottom: 12px; }
+        .op-password-wrap .op-login-input { margin-bottom: 0; padding-right: 48px; }
+        .op-password-toggle {
+            position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+            width: 40px; height: 40px; padding: 0; border: none; border-radius: 10px;
+            background: transparent; color: rgba(255,255,255,0.82); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            -webkit-tap-highlight-color: transparent; transition: background 0.18s ease, color 0.18s ease;
+        }
+        .op-password-toggle:hover, .op-password-toggle:focus-visible { background: rgba(255,255,255,0.12); color: #ffffff; outline: none; }
+        .op-password-toggle:active { background: rgba(255,255,255,0.2); }
+        .op-password-toggle svg { width: 22px; height: 22px; pointer-events: none; }
+
+        /* Modal propio (sin alert/confirm nativo) para advertencia no bloqueante de horario de turno */
+        .shift-warn-overlay {
+            position: fixed; inset: 0; z-index: 1000000000; display: none;
+            align-items: center; justify-content: center; padding: 14px; box-sizing: border-box;
+            background: rgba(6, 10, 20, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            overflow-y: auto;
+        }
+        .shift-warn-card {
+            width: 100%; max-width: 370px; background: #131826; color: #f1f5f9;
+            border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 18px;
+            padding: 18px 16px; box-sizing: border-box; text-align: left;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 242, 254, 0.15);
+        }
+        .shift-warn-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .shift-warn-icon {
+            width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+            background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fbbf24;
+        }
+        .shift-warn-title { margin: 0; font-size: 1.02rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
+        .shift-warn-grid {
+            background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+            margin-bottom: 12px; font-size: 0.86rem;
+        }
+        .shift-warn-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .shift-warn-label { color: #94a3b8; font-weight: 600; }
+        .shift-warn-val { font-weight: 700; color: #f8fafc; text-align: right; }
+        .shift-warn-val.time { color: #38bdf8; font-size: 0.96rem; letter-spacing: 0.4px; }
+        .shift-warn-val.selected { color: #fbbf24; }
+        .shift-warn-val.expected { color: #34d399; }
+        .shift-warn-desc { margin: 0 0 15px 0; font-size: 0.84rem; line-height: 1.45; color: #cbd5e1; }
+        .shift-warn-actions { display: flex; flex-direction: column; gap: 10px; }
+        .shift-warn-btn-primary {
+            width: 100%; min-height: 46px; padding: 12px 14px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, #22d3ee, #34d399); color: #06131f;
+            font-size: 0.94rem; font-weight: 800; cursor: pointer; box-sizing: border-box;
+            box-shadow: 0 6px 18px rgba(34, 211, 238, 0.28); transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .shift-warn-btn-primary:active { transform: scale(0.98); filter: brightness(0.95); }
+        .shift-warn-btn-secondary {
+            width: 100%; min-height: 44px; padding: 11px 14px; border-radius: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.12);
+            color: #fde68a; font-size: 0.89rem; font-weight: 700; cursor: pointer; box-sizing: border-box;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .shift-warn-btn-secondary:active { transform: scale(0.98); background: rgba(251, 191, 36, 0.2); }
 
         /* Diseño oscuro para pantallas no-operativas basadas en .security-box
            (Gestionar Licencia) — antes se quedaban con fondo claro fijo y el
@@ -391,8 +451,41 @@
         <h2>Iniciar Sesión</h2>
         <div id="operario-login-error" class="op-login-error"></div>
         <input type="email" id="operario-email" class="op-login-input" placeholder="Correo" autocomplete="username">
-        <input type="password" id="operario-password" class="op-login-input" placeholder="Contraseña" autocomplete="current-password">
+        <div class="op-password-wrap">
+            <input type="password" id="operario-password" class="op-login-input" placeholder="Contraseña" autocomplete="current-password">
+            <button type="button" id="btn-toggle-operario-password" class="op-password-toggle" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña" onmousedown="event.preventDefault()" onclick="togglePasswordVisibility('operario-password', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+        </div>
         <button class="op-login-btn" onclick="iniciarSesionOperarioUI()">Iniciar Sesión</button>
+    </div>
+</div>
+
+<div id="shift-schedule-warn-overlay" class="shift-warn-overlay" role="dialog" aria-modal="true" aria-labelledby="shift-warn-title" onclick="if (event.target === this) cerrarModalAdvertenciaTurno()">
+    <div class="shift-warn-card">
+        <div class="shift-warn-header">
+            <div class="shift-warn-icon" aria-hidden="true">⚠️</div>
+            <h3 id="shift-warn-title" class="shift-warn-title">El horario no coincide con el turno</h3>
+        </div>
+        <div class="shift-warn-grid">
+            <div class="shift-warn-row">
+                <span class="shift-warn-label">Hora actual</span>
+                <span id="shift-warn-hora" class="shift-warn-val time">--:--</span>
+            </div>
+            <div class="shift-warn-row">
+                <span class="shift-warn-label">Turno seleccionado</span>
+                <span id="shift-warn-seleccionado" class="shift-warn-val selected">—</span>
+            </div>
+            <div class="shift-warn-row">
+                <span class="shift-warn-label">Turno esperado</span>
+                <span id="shift-warn-esperado" class="shift-warn-val expected">—</span>
+            </div>
+        </div>
+        <p class="shift-warn-desc">La hora actual está fuera del rango del turno elegido. Si continúas así, los registros y cortes del turno podrían ordenarse o agruparse de forma incorrecta.</p>
+        <div class="shift-warn-actions">
+            <button type="button" id="btn-shift-warn-cambiar" class="shift-warn-btn-primary">Cambiar a Turno esperado</button>
+            <button type="button" id="btn-shift-warn-continuar" class="shift-warn-btn-secondary">Sí, iniciar turno igual</button>
+        </div>
     </div>
 </div>
 
@@ -1450,7 +1543,8 @@
         Swal.fire({
             title: 'Historial de Versiones',
             html: '<div style="text-align:left; max-height: 350px; overflow-y: auto; font-size: 0.85rem; padding-right: 10px;">' +
-                  '<h4 style="margin-bottom:4px;color:var(--info);">v4.0.32 (Actual) - Envío nativo de reportes a Don Milton por Gmail, generador multifile en memoria y confirmación anti-olvidos</h4><p>Envío en un solo toque del Excel de Yogurt, Captura de Reporte y Excel de Cestas adjuntos directamente a la app de Gmail del operador mediante FileProvider nativo seguro; soporte Web con Web Share API multifile y Gmail Web; y recordatorio inteligente para evitar cerrar el turno sin enviar los reportes oficiales.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.31 - Edición completa de horarios en Paros y Cestas, reordenamiento cronológico inteligente por turno y persistencia optimizada</h4><p>Campos de hora accesibles y táctiles en ventanas flotantes (eliminando bloqueos por diálogos nativos del sistema), cálculo automático de minutos en tiempo real en la bitácora de paros, visualización del total acumulado de tiempo muerto y reordenamiento cronológico preciso según el turno activo (Turno 1: 07:00, Turno 2: 15:00, Turno 3: 23:00 con cruce de medianoche).</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.30 - Selector táctil acordeón in-flow para modales (Paros, Compañeros, Máquinas), erradicación de colisiones de botones y fijación de scroll</h4><p>Transformación del menú a un acordeón integrado en el flujo natural del DOM (position: relative) que empuja hacia abajo los botones de acción (.swal2-actions) evitando superposiciones, con borde cian neón, búsqueda rápida (>4 opciones) y control estricto del scroll de fondo.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.29 - Motor de selectores adheridos in-place y preservación de keystore fija</h4><p>Sustitución de la hoja inferior externa por selectores táctiles nativos embebidos directamente en el DOM de cada modal/formulario con filtrado en vivo, prevención de cierre accidental en SweetAlert2 y bloqueo estricto del scroll de página durante la selección.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.28 - Keystore de actualización fija, descarga nativa en segundo plano y alertas horarias en Kotlin</h4><p>Firma SHA-256 permanente para actualización de APK sin perder datos, puente nativo MediaStore.Downloads con notificaciones táctiles, selector modal Dark Slate / Neón para menús desplegables en burbuja flotante y monitor nativo de Production Pack en Kotlin.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.27 - Registro nativo de diagnóstico de logs, blindaje del selector de archivos en HyperOS/Android y persistencia optimizada</h4>' +
+                  '<h4 style="margin-bottom:4px;color:var(--info);">v4.0.33 (Actual) - Visibilidad de contraseña en login y advertencia no bloqueante de horario al iniciar turno</h4><p>Se añade botón táctil con icono SVG inline de ojito (mostrar/ocultar) en la contraseña del inicio de sesión preservando foco y valor offline, y un modal propio no bloqueante en el inicio de turno oficial cuando la hora local del dispositivo no coincide con el rango del turno elegido (A/B/C/A+/A+B), permitiendo corregir al turno esperado o continuar bajo confirmación.</p>' +
+                  '<h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.32 - Envío nativo de reportes a Don Milton por Gmail, generador multifile en memoria y confirmación anti-olvidos</h4><p>Envío en un solo toque del Excel de Yogurt, Captura de Reporte y Excel de Cestas adjuntos directamente a la app de Gmail del operador mediante FileProvider nativo seguro; soporte Web con Web Share API multifile y Gmail Web; y recordatorio inteligente para evitar cerrar el turno sin enviar los reportes oficiales.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.31 - Edición completa de horarios en Paros y Cestas, reordenamiento cronológico inteligente por turno y persistencia optimizada</h4><p>Campos de hora accesibles y táctiles en ventanas flotantes (eliminando bloqueos por diálogos nativos del sistema), cálculo automático de minutos en tiempo real en la bitácora de paros, visualización del total acumulado de tiempo muerto y reordenamiento cronológico preciso según el turno activo (Turno 1: 07:00, Turno 2: 15:00, Turno 3: 23:00 con cruce de medianoche).</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.30 - Selector táctil acordeón in-flow para modales (Paros, Compañeros, Máquinas), erradicación de colisiones de botones y fijación de scroll</h4><p>Transformación del menú a un acordeón integrado en el flujo natural del DOM (position: relative) que empuja hacia abajo los botones de acción (.swal2-actions) evitando superposiciones, con borde cian neón, búsqueda rápida (>4 opciones) y control estricto del scroll de fondo.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.29 - Motor de selectores adheridos in-place y preservación de keystore fija</h4><p>Sustitución de la hoja inferior externa por selectores táctiles nativos embebidos directamente en el DOM de cada modal/formulario con filtrado en vivo, prevención de cierre accidental en SweetAlert2 y bloqueo estricto del scroll de página durante la selección.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.28 - Keystore de actualización fija, descarga nativa en segundo plano y alertas horarias en Kotlin</h4><p>Firma SHA-256 permanente para actualización de APK sin perder datos, puente nativo MediaStore.Downloads con notificaciones táctiles, selector modal Dark Slate / Neón para menús desplegables en burbuja flotante y monitor nativo de Production Pack en Kotlin.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.27 - Registro nativo de diagnóstico de logs, blindaje del selector de archivos en HyperOS/Android y persistencia optimizada</h4>' +
                   '<p>Módulo de auditoría nativa en tiempo real en MainActivity, captura de consola Web, resolución a prueba de congelamiento en el selector de respaldos y permisos de URI content:// en Xiaomi/HyperOS.</p>' +
                   '<h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.26 - Editor y orden cronológico de Cestas</h4>' +
                   '<p>Campos compactos con etiquetas visibles, validación de cantidades y orden automático de cortes al modificar la hora.</p>' +
@@ -2941,14 +3035,90 @@
         return fecha;
     }
 
-    function inicializarNuevoTurnoOficial() {
-        // Sin esta validación, si nadie elegía turno quedaba turnoActivo = ""
-        // y la app se comportaba como si NO hubiera turno iniciado (contadores
-        // bloqueados, sin cortes automáticos), pero ya había escrito la primera fila.
-        var turnoElegido = document.getElementById('select-turno').value;
-        if (!turnoElegido) {
-            return Swal.fire('Falta el Turno', 'Selecciona primero tu turno (A, B, C, A+ o A+B) antes de iniciar.', 'warning');
+    var CATALOGO_RANGOS_TURNO = {
+        'A':   { nombre: 'Turno A',   rango: '07:00 - 15:00' },
+        'B':   { nombre: 'Turno B',   rango: '15:00 - 23:00' },
+        'C':   { nombre: 'Turno C',   rango: '23:00 - 07:00' },
+        'A+':  { nombre: 'Turno A+',  rango: '07:00 - 19:00' },
+        'A+B': { nombre: 'Turno A+B', rango: '07:00 - 23:00' }
+    };
+    var _shiftWarnPrevBodyOverflow = '';
+
+    function obtenerTurnoEsperadoPorHora(fecha) {
+        var ref = fecha instanceof Date ? fecha : new Date();
+        var mins = ref.getHours() * 60 + ref.getMinutes();
+        if (mins >= 7 * 60 && mins < 15 * 60) return 'A';
+        if (mins >= 15 * 60 && mins < 23 * 60) return 'B';
+        return 'C';
+    }
+
+    function horaCoincideConTurno(codigoTurno, fecha) {
+        var ref = fecha instanceof Date ? fecha : new Date();
+        var mins = ref.getHours() * 60 + ref.getMinutes();
+        var t = String(codigoTurno || '').trim().toUpperCase();
+        if (t === 'A') return mins >= 7 * 60 && mins < 15 * 60;
+        if (t === 'B') return mins >= 15 * 60 && mins < 23 * 60;
+        if (t === 'C') return mins >= 23 * 60 || mins < 7 * 60;
+        if (t === 'A+') return mins >= 7 * 60 && mins < 19 * 60;
+        if (t === 'A+B') return mins >= 7 * 60 && mins < 23 * 60;
+        return true;
+    }
+
+    function cerrarModalAdvertenciaTurno() {
+        var overlay = document.getElementById('shift-schedule-warn-overlay');
+        if (overlay) overlay.style.display = 'none';
+        document.body.style.overflow = _shiftWarnPrevBodyOverflow;
+    }
+
+    function mostrarModalAdvertenciaTurno(horaStr, codigoSeleccionado, codigoEsperado, onContinuar) {
+        var overlay = document.getElementById('shift-schedule-warn-overlay');
+        if (!overlay) {
+            if (typeof onContinuar === 'function') onContinuar();
+            return;
         }
+        var infoSel = CATALOGO_RANGOS_TURNO[codigoSeleccionado] || { nombre: 'Turno ' + codigoSeleccionado, rango: '' };
+        var infoEsp = CATALOGO_RANGOS_TURNO[codigoEsperado] || { nombre: 'Turno ' + codigoEsperado, rango: '' };
+
+        var elHora = document.getElementById('shift-warn-hora');
+        var elSel = document.getElementById('shift-warn-seleccionado');
+        var elEsp = document.getElementById('shift-warn-esperado');
+        var btnCambiar = document.getElementById('btn-shift-warn-cambiar');
+        var btnContinuar = document.getElementById('btn-shift-warn-continuar');
+
+        if (elHora) elHora.innerText = horaStr;
+        if (elSel) elSel.innerText = infoSel.nombre + (infoSel.rango ? ' (' + infoSel.rango + ')' : '');
+        if (elEsp) elEsp.innerText = infoEsp.nombre + (infoEsp.rango ? ' (' + infoEsp.rango + ')' : '');
+
+        if (btnCambiar) {
+            btnCambiar.innerText = 'Cambiar a ' + infoEsp.nombre;
+            btnCambiar.onclick = function() {
+                cerrarModalAdvertenciaTurno();
+                sincronizarDropdownPorValor('dd-turno', codigoEsperado);
+                var ddTurno = document.getElementById('dd-turno');
+                if (ddTurno) {
+                    ddTurno.querySelectorAll('.drop-opt').forEach(function(opt) {
+                        var oc = opt.getAttribute('onclick') || '';
+                        if (oc.indexOf(", '" + codigoEsperado + "',") !== -1) opt.classList.add('active');
+                        else opt.classList.remove('active');
+                    });
+                }
+            };
+        }
+
+        if (btnContinuar) {
+            btnContinuar.innerText = 'Sí, iniciar ' + infoSel.nombre + ' igual';
+            btnContinuar.onclick = function() {
+                cerrarModalAdvertenciaTurno();
+                if (typeof onContinuar === 'function') onContinuar();
+            };
+        }
+
+        _shiftWarnPrevBodyOverflow = document.body.style.overflow || '';
+        document.body.style.overflow = 'hidden';
+        overlay.style.display = 'flex';
+    }
+
+    function confirmarInicioTurnoOficial() {
         Swal.fire({
             title: '¿Iniciar Turno Oficial?', text: "Se registrará la primera fila con los datos actuales.", icon: 'info', showCancelButton: true, confirmButtonText: 'Sí, Iniciar', cancelButtonText: 'Cancelar'
         }).then(function(result) {
@@ -2987,6 +3157,24 @@
                 Swal.fire('¡Listo!', 'Turno ' + turnoActivo + ' iniciado. Tus datos se han conservado.', 'success');
             }
         });
+    }
+
+    function inicializarNuevoTurnoOficial() {
+        // Sin esta validación, si nadie elegía turno quedaba turnoActivo = ""
+        // y la app se comportaba como si NO hubiera turno iniciado (contadores
+        // bloqueados, sin cortes automáticos), pero ya había escrito la primera fila.
+        var turnoElegido = document.getElementById('select-turno').value;
+        if (!turnoElegido) {
+            return Swal.fire('Falta el Turno', 'Selecciona primero tu turno (A, B, C, A+ o A+B) antes de iniciar.', 'warning');
+        }
+        var ahora = new Date();
+        var horaStr = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+        var turnoEsperado = obtenerTurnoEsperadoPorHora(ahora);
+        if (!horaCoincideConTurno(turnoElegido, ahora)) {
+            mostrarModalAdvertenciaTurno(horaStr, turnoElegido, turnoEsperado, confirmarInicioTurnoOficial);
+            return;
+        }
+        confirmarInicioTurnoOficial();
     }
 
     function alternarModoLavadoParo() {
@@ -5513,6 +5701,31 @@
         vInput.style.opacity = '0.8';
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+        var input = document.getElementById(inputId);
+        if (!input) return;
+        var selStart = null;
+        var selEnd = null;
+        try { selStart = input.selectionStart; selEnd = input.selectionEnd; } catch (e) {}
+        var mostrar = input.type === 'password';
+        input.type = mostrar ? 'text' : 'password';
+        if (btn) {
+            var etiqueta = mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña';
+            btn.setAttribute('aria-label', etiqueta);
+            btn.setAttribute('title', etiqueta);
+            btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+            btn.innerHTML = mostrar
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        }
+        try {
+            input.focus();
+            if (selStart !== null && typeof input.setSelectionRange === 'function') {
+                input.setSelectionRange(selStart, selEnd !== null ? selEnd : selStart);
+            }
+        } catch (e) {}
+    }
+
     function iniciarSesionOperarioUI() {
         var email = document.getElementById('operario-email').value.trim();
         var pass = document.getElementById('operario-password').value;
@@ -5622,7 +5835,7 @@
         Swal.fire({ title: '⚙️ Ajustes', html: html, showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Cerrar' });
     }
 
-    var APP_VERSION = "4.0.32";
+    var APP_VERSION = "4.0.33";
 
     function mostrarAppPrincipal() {
         try {
