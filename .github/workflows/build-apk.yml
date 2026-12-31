@@ -2,46 +2,55 @@ name: Build Android Bubble APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+    paths:
+      - 'android-bubble-app/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
-    name: Build Android Native APK
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          distribution: 'temurin'
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
           java-version: '17'
-
-      - name: Setup Gradle 8.5
-        uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '8.5'
-
-      - name: Build Debug APK
+      - name: Compilar y verificar firma
+        working-directory: android-bubble-app
+        env:
+          CALIDAD_KEYSTORE_B64: ${{ secrets.CALIDAD_KEYSTORE_B64 }}
+          CALIDAD_STORE_PASSWORD: ${{ secrets.CALIDAD_STORE_PASSWORD }}
+          CALIDAD_KEY_PASSWORD: ${{ secrets.CALIDAD_KEY_PASSWORD }}
         run: |
-          cd android-bubble-app
-          gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          umask 077
+          export CALIDAD_KEYSTORE="$RUNNER_TEMP/calidad.keystore"
+          trap 'rm -f "$CALIDAD_KEYSTORE"' EXIT
+          printf '%s' "$CALIDAD_KEYSTORE_B64" | base64 --decode > "$CALIDAD_KEYSTORE"
+          unset CALIDAD_KEYSTORE_B64
+          gradle assembleDebug --no-daemon
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/cert.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 6caef085af6b1968a57725bf8b8088ce53a5e0a5125db20c3faae4339adbae1b' "$RUNNER_TEMP/cert.txt"
+          grep -E 'versionName|versionCode' app/build.gradle >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SNDR-Calidad-Bubble-APK
-          path: android-bubble-app/app/build/outputs/apk/debug/*.apk
+          path: android-bubble-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 14
-
-      - name: Build Summary
-        run: |
-          echo "### ⚡ SNDR Calidad Bubble APK Compilado" >> $GITHUB_STEP_SUMMARY
-          echo "El APK debug de la aplicación nativa Android ha sido generado con éxito en GitHub Actions." >> $GITHUB_STEP_SUMMARY
-          echo "- **Versión:** v4.0.33" >> $GITHUB_STEP_SUMMARY
-          echo "- **Android SDK:** 34 (Target), 26 (MinSdk)" >> $GITHUB_STEP_SUMMARY
-          echo "- **Firma:** SHA-256 permanente con calidad.keystore fija" >> $GITHUB_STEP_SUMMARY
-          echo "- **Artefacto:** SNDR-Calidad-Bubble-APK" >> $GITHUB_STEP_SUMMARY

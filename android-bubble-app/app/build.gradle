@@ -18,10 +18,10 @@ android {
 
     signingConfigs {
         calidadKey {
-            storeFile file('calidad.keystore')
-            storePassword 'sndrlabs'
+            storeFile file(providers.environmentVariable('CALIDAD_KEYSTORE').get())
+            storePassword providers.environmentVariable('CALIDAD_STORE_PASSWORD').get()
             keyAlias 'calidad'
-            keyPassword 'sndrlabs'
+            keyPassword providers.environmentVariable('CALIDAD_KEY_PASSWORD').get()
         }
     }
 

@@ -1,3 +1,9 @@
+## Infraestructura Android v4.0.33 (versionCode 9)
+- Actions actualizado y fijado por SHA. Push en main/master solo para android-bubble-app/** o build-apk.yml, manual disponible, cancelación por rama. Pages independiente.
+- Firma compatible desde secretos de Actions y perfil local con contraseñas DPAPI. Retirados del árbol actual el keystore y contraseñas literales. Historial público expuesto, pendiente planificar migración de firma y respaldo seguro fuera del equipo.
+- Windows preparado con JDK 17, Gradle 8.5 y SDK 34 en .local (ignorado). Compilar.cmd genera Calidad.apk y verifica certificado. Compilar.cmd -Offline probado con caché. En otro PC hay que reinstalar herramientas y restaurar firma y credenciales.
+- Mantener sincronizados los assets Android al editar index.html. Sin cambios funcionales ni incremento de versión.
+
 ## Mejora UX Login y Resguardo de Turno v4.0.33 - Ojito de Contraseña & Advertencia No Bloqueante de Horario
 - **Fecha y Hora:** 2026-12-30 15:27:57
 - **Versión:** v4.0.33 (versionCode 9)
@@ -80,7 +86,7 @@
 - **Fecha y Hora:** 2026-10-23 17:08:50
 - **Versión:** v4.0.28
 - **Objetivos Implementados:**
-  1. **Keystore Fija Permanente:** Generación de `android-bubble-app/app/calidad.keystore` (alias `calidad`, pass `sndrlabs`, RSA 2048, 10000 días) configurada en `signingConfigs.calidadKey` tanto para debug como para release. Permite actualizar el APK sobre versiones previas sin desinstalar ni perder datos locales.
+  1. **Keystore Fija Permanente:** Generación de `android-bubble-app/app/calidad.keystore` (alias `calidad`, RSA 2048, 10000 días) configurada en `signingConfigs.calidadKey` tanto para debug como para release. Permite actualizar el APK sobre versiones previas sin desinstalar ni perder datos locales.
   2. **Puente Nativo MediaStore.Downloads:** Exposición de `@JavascriptInterface guardarArchivo(base64Data, nombreArchivo, mimeType)` en `BubbleService.kt`, escribiendo en la carpeta pública `Downloads` mediante `MediaStore.Downloads` (Android 10+) o fallback directo, con notificación interactiva `Intent.ACTION_VIEW` (`FLAG_GRANT_READ_URI_PERMISSION`).
   3. **Monitor Horario de Production Pack:** Bucle en Kotlin dentro de `BubbleService.kt` (cada 30s) que evalúa si el reloj marca hora en punto (`:00`, excluyendo 07:00, 15:00 y 23:00) y si el pack no ha sido anotado, emite vibración nativa `[0, 500, 250, 500]` ms en segundo plano con la burbuja cerrada. Exposición de `confirmarPackRegistrado(hora)` en `AndroidBridge`.
   4. **Polyfill Universal Táctil para `<select>`:** Interceptor en fase de captura sobre eventos `pointerdown` / `click` en cualquier `<select>` (estático o dentro de SweetAlert2 en Paros, Peso, Compañeros, Máquinas), desplegando una hoja modal flotante Dark Slate / Neón (`#0F172A`, `#00F2FE`, z-index 999999999) con filtrado instantáneo y botones táctiles grandes, resolviendo bloqueos del sistema en ventanas flotantes.
