@@ -1,3 +1,20 @@
+## 2026-12-30 22:12 · Antigravity · v4.0.34 (versionCode 10) · Balde de merma animado con regla 0–100%, Fin de Sabor en Historial y Aloe+Fibra
+- **Cambios:**
+  1. **Balde de merma animado + regla horizontal 0–100% (`index.html`):** Se renovó el modal de `registrarMermaInmediata()` con SVG de balde translúcido, líquido animado de doble ola, burbujas ascendentes, lectura en vivo (`%` y litros sobre 20 L), botones `-5`/`+5`, deslizador horizontal tipo regla (`0` a `100%`, marcas cada `5%` / ~1 L, etiquetas cada `10%`) y accesos rápidos (`25%`, `50%`, `75%`, `100%`), bloqueando registro en `0%`.
+  2. **Marcador "Fin de Sabor / Lote" exclusivo de Historial Oficial y Captura (`index.html`):** Se agregó el botón `🏁 MARCAR FIN DE SABOR` junto a `✓ APLICAR CAMBIOS AHORA` y `marcarFinSaborActual()` (hora editable `HH:MM` táctil y chips opcionales de motivo). Renderiza filas `.fin-sabor-row` en `#tabla-cuerpo` (y por tanto en la Captura de Reporte), soporta edición/eliminación y corrección de sección, y se excluye explícitamente (`FIN_SABOR`) en `descargarExcelDirecto()` y `generarExcelYogurtEnMemoria()` para dejar el Excel oficial intacto.
+  3. **Sabor `Aloe+Fibra` (`index.html`):** Añadido literalmente como `Aloe+Fibra` en `#dd-producto` (Yogurt) y `Aloe+Fibra LALA` / `Aloe+Fibra LP` en SERAC (Peso, 62 días).
+  4. **Versión y sincronización:** `APP_VERSION = "4.0.34"`, Historial de Versiones actualizado, `android-bubble-app/app/build.gradle` en `versionCode 10` / `versionName "4.0.34"` (firma DPAPI/Actions intacta) y `android-bubble-app/app/src/main/assets/index.html` sincronizado con igual SHA-256.
+- **Pruebas:** Validación de sintaxis JS con `node --check` sobre los 3 bloques `<script>`, verificación de SHA-256 idéntico en assets, verificación de exclusión `FIN_SABOR` en ambas exportaciones Excel y presencia de `Aloe+Fibra`.
+- **Pendientes:** Verificar visualmente el APK generado por GitHub Actions (o local con `Compilar.cmd`); siguen vigentes los pendientes de respaldo externo seguro y plan de migración de firma por historial expuesto.
+
+## 2026-12-30 · Codex · v4.0.33 (versionCode 9) · Verificación y relevo
+- Se añadió la regla compartida a AGENTS.md y GEMINI.md. Esta revisión solo modifica documentación. Se comprobó la sincronización de la reseña y el límite de líneas del mapa.
+- La demora del 30 de diciembre coincidió con la incidencia de GitHub https://www.githubstatus.com/incidents/7tc25rmr251l. El trabajo Android duró 1 min 48 s de un total de 2 h 27 min 40 s.
+- El commit 9a7df7e actualizó checkout a 7.0.1, setup-java a 6.3.0, setup-gradle a 6.5.0 y upload-artifact a 7.0.2. Se cancela el trabajo anterior de la misma rama. Editar solo el HTML raíz no activa el APK. Sincronizar la copia de assets antes del push.
+- En Windows, ejecutar Compilar.cmd para generar Calidad.apk o Compilar.cmd -Offline con dependencias en caché. Primera compilación local en 1 min 35 s y recompilación sin conexión en 7 s.
+- GitHub completó el trabajo en 1 min 33 s. Se verificaron certificado original, paquete com.sndrlabs.calidadbubble y versión del APK descargado de https://github.com/MinuSheng/calidad-app/actions/runs/52897022104.
+- Se cambió la contraseña del contenedor y se conservó la clave. El historial público sigue expuesto. Pendientes de respaldo externo seguro, plan de migración de firma y evaluación de Gradle con AGP y Kotlin antes de actualizar.
+
 ## Infraestructura Android v4.0.33 (versionCode 9)
 - Actions actualizado y fijado por SHA. Push en main/master solo para android-bubble-app/** o build-apk.yml, manual disponible, cancelación por rama. Pages independiente.
 - Firma compatible desde secretos de Actions y perfil local con contraseñas DPAPI. Retirados del árbol actual el keystore y contraseñas literales. Historial público expuesto, pendiente planificar migración de firma y respaldo seguro fuera del equipo.

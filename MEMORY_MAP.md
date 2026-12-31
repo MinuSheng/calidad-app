@@ -1,12 +1,14 @@
 # MEMORY MAP - Calidad App
 
+> Codex y Antigravity deben seguir AGENTS.md y GEMINI.md. Documentar cada cambio en este mapa, TEAM_HANDOFF.md (más reciente primero) y la memoria global de Antigravity.
+
 ## 1. Propósito y Arquitectura
 - Sistema de control de calidad ('SNDR LABS').
 - Monolito frontend SPA web y Wrapper Nativo Android con Burbuja Flotante Messenger.
-- Versión activa: v4.0.33 (versionCode 9 — Ojito Contraseña & Advertencia Horario de Turno).
+- Versión activa: v4.0.34 (versionCode 10 — Merma Animada + Regla 0-100%, Fin de Sabor en Historial, Aloe+Fibra).
 
 ## 2. Estructura y Módulos
-- Web SPA: `index.html` (monolito v4.0.33), sincronizado en `android-bubble-app/app/src/main/assets/`.
+- Web SPA: `index.html` (monolito v4.0.34), sincronizado en `android-bubble-app/app/src/main/assets/`.
 - Android App: `android-bubble-app/` (Kotlin, SDK 34, MinSdk 26, System Alert Window).
   * Firma fuera de Git mediante secretos Actions o perfil local DPAPI. Historial expuesto, migración pendiente.
   * `AppLogManager.kt`: Singleton de logs en memoria (150 slots) y dispatcher a UI.
@@ -23,6 +25,7 @@
 
 ## 4. Funciones Críticas y Flujo de Datos
 - Login & Turno: `togglePasswordVisibility`, `inicializarNuevoTurnoOficial`, `mostrarModalAdvertenciaTurno`, `horaCoincideConTurno`.
+- Merma & Fin Sabor: `registrarMermaInmediata`, `actualizarMermaDesdeSlider`, `marcarFinSaborActual` (solo Historial/Captura; excluido de Excel).
 - Don Milton & Gmail: `enviarReporteDonMilton`, `configurarEmailJefe`, `enviarReporteGmail` (FileProvider URI).
 - Muestreo & Reportes: `generarCapturaReporteEnMemoria`, `generarExcelYogurtEnMemoria`, `generarExcelCestasEnMemoria`.
 - Paros & Cestas: `verHistorialParos`, `ordenarRegistrosCestas` (módulo 1440 por turno), `guardarCestas`.

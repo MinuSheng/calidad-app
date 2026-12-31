@@ -37,6 +37,7 @@
         body.dark-mode .lunch-row { background-color: #332c18 !important; color: #e0c383 !important; }
         body.dark-mode .lavado-row { background-color: #33201f !important; color: #e0a3a3 !important; border-color: #34353a; }
         body.dark-mode .merma-row { background-color: #251f38 !important; color: #c4aef2 !important; border-color: #34353a; }
+        body.dark-mode .fin-sabor-row { background-color: #332115 !important; color: #fdba74 !important; border-color: #4b3120; }
         body.dark-mode .total-row { background-color: #1f2024 !important; color: #e6e6ea !important;}
         body.dark-mode .btn-minus { background-color: #26272c; color: #e6e6ea; border-color: #3a3b41; }
         body.dark-mode .calc-box { background: #26272c; color: #e6e6ea; border: 1px solid #3a3b41; }
@@ -112,6 +113,7 @@
         .lunch-row { background-color: #fff3cd !important; color: #664d03 !important; font-style: italic; }
         .lavado-row { background-color: #f8d7da !important; color: #842029 !important; font-weight: bold; font-size: 0.8rem; text-align: left; padding: 8px 10px; }
         .merma-row { background-color: #f3e8ff !important; color: #551a8b !important; font-size: 0.8rem; font-weight: 500; text-align: left; padding: 6px 10px; }
+        .fin-sabor-row { background-color: #fff3e0 !important; color: #9a3412 !important; font-size: 0.8rem; font-weight: bold; text-align: left; padding: 7px 10px; }
         .total-row { font-weight: bold; background-color: #e2e3e5 !important; font-size: 0.85rem; color: var(--text-color) !important;}
         .table-responsive { overflow-x: auto; width: 100%; border: 1px solid var(--border-color); border-radius: 8px; transition: 0.25s;}
         
@@ -189,6 +191,7 @@
         body.theme-neon .lunch-row { background-color: #3d2e10 !important; color: #fbbf24 !important; }
         body.theme-neon .lavado-row { background-color: #3d1530 !important; color: #f9a8d4 !important; border-color: #2e2f42; }
         body.theme-neon .merma-row { background-color: #2a1a3d !important; color: #d8b4fe !important; border-color: #2e2f42; }
+        body.theme-neon .fin-sabor-row { background-color: #2e1a18 !important; color: #fb923c !important; border-color: #7c2d12; }
         body.theme-neon .total-row { background-color: #181926 !important; color: #f0f0f5 !important;}
         body.theme-neon .btn-minus { background-color: #1f2030; color: #f0f0f5; border-color: #3a3b52; }
         body.theme-neon .calc-box { background: #1f2030; color: #f0f0f5; border: 1px solid #3a3b52; }
@@ -360,6 +363,96 @@
             transition: transform 0.12s ease, background 0.15s ease;
         }
         .shift-warn-btn-secondary:active { transform: scale(0.98); background: rgba(251, 191, 36, 0.2); }
+
+        /* v4.0.34: Balde animado de merma + deslizador tipo regla horizontal (0-100%) */
+        .merma-modal-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 2px; width: 100%; box-sizing: border-box; }
+        .merma-bucket-stage { position: relative; width: 152px; height: 156px; display: flex; align-items: center; justify-content: center; }
+        .merma-bucket-svg { width: 152px; height: 156px; overflow: visible; filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.28)); }
+        #balde-liquid-group { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+        .merma-wave-back { animation: mermaWaveSlideA 3.6s linear infinite; }
+        .merma-wave-front { animation: mermaWaveSlideB 2.5s linear infinite; }
+        .merma-bubble { opacity: 0; animation: mermaBubbleRise 2.6s ease-in infinite; }
+        .merma-bubble.b2 { animation-delay: 0.9s; animation-duration: 3.1s; }
+        .merma-bubble.b3 { animation-delay: 1.7s; animation-duration: 2.3s; }
+        @keyframes mermaWaveSlideA { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+        @keyframes mermaWaveSlideB { from { transform: translateX(-80px); } to { transform: translateX(0); } }
+        @keyframes mermaBubbleRise {
+            0% { transform: translateY(18px) scale(0.6); opacity: 0; }
+            25% { opacity: 0.65; }
+            85% { opacity: 0.35; }
+            100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+        }
+        .merma-readout-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+        .merma-nudge-btn {
+            width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--input-border);
+            background: var(--input-bg); color: var(--text-color); font-size: 0.88rem; font-weight: 800;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .merma-nudge-btn:active { transform: scale(0.93); border-color: var(--info); }
+        .merma-readout-pill {
+            flex: 1; max-width: 210px; padding: 8px 12px; border-radius: 12px;
+            background: var(--input-bg); border: 1px solid var(--border-color);
+            display: flex; flex-direction: column; align-items: center; line-height: 1.2;
+        }
+        .merma-readout-pct { font-size: 1.45rem; font-weight: 900; color: var(--purple); font-variant-numeric: tabular-nums; }
+        .merma-readout-liters { font-size: 0.78rem; font-weight: 600; color: var(--text-color); opacity: 0.82; font-variant-numeric: tabular-nums; }
+        .merma-ruler-card {
+            width: 100%; box-sizing: border-box; padding: 12px 12px 10px 12px; border-radius: 14px;
+            background: var(--input-bg); border: 1px solid var(--border-color);
+        }
+        .merma-range-wrap { position: relative; width: 100%; padding: 4px 0 2px 0; }
+        .merma-range {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 999px;
+            outline: none; cursor: pointer; margin: 0; touch-action: pan-y;
+            background: linear-gradient(90deg, #a855f7 0%, #38bdf8 var(--merma-pct, 100%), rgba(148,163,184,0.28) var(--merma-pct, 100%), rgba(148,163,184,0.28) 100%);
+        }
+        .merma-range::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #a855f7); border: 3px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(56, 189, 248, 0.55); cursor: pointer;
+        }
+        .merma-range::-moz-range-thumb {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #a855f7); border: 3px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(56, 189, 248, 0.55); cursor: pointer;
+        }
+        .merma-ruler-ticks {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-top: 6px; padding: 0 11px; box-sizing: border-box; user-select: none;
+        }
+        .merma-tick { display: flex; flex-direction: column; align-items: center; width: 0; position: relative; }
+        .merma-tick-bar { width: 1.5px; height: 7px; border-radius: 2px; background: rgba(148, 163, 184, 0.45); transition: background 0.15s ease, height 0.15s ease; }
+        .merma-tick.major .merma-tick-bar { width: 2px; height: 13px; background: rgba(148, 163, 184, 0.78); }
+        .merma-tick.active .merma-tick-bar { background: #38bdf8; }
+        .merma-tick.current .merma-tick-bar { background: #a855f7; height: 15px; }
+        .merma-tick-num {
+            margin-top: 3px; font-size: 0.6rem; font-weight: 700; color: var(--text-color); opacity: 0.65;
+            font-variant-numeric: tabular-nums; white-space: nowrap;
+        }
+        .merma-tick.current .merma-tick-num { color: var(--purple); opacity: 1; font-weight: 900; }
+        .merma-quick-row { display: flex; gap: 6px; width: 100%; justify-content: space-between; }
+        .btn-fraccion-balde {
+            flex: 1; min-width: 0; padding: 8px 4px; border-radius: 10px;
+            border: 1.5px solid var(--border-color); background: var(--input-bg);
+            color: var(--text-color); font-size: 0.82rem; font-weight: 800; cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-fraccion-balde:active { transform: scale(0.95); }
+        .btn-fraccion-balde.selected { background: linear-gradient(135deg, #0ea5e9, #a855f7); color: #ffffff; border-color: transparent; box-shadow: 0 3px 10px rgba(14, 165, 233, 0.35); }
+
+        /* Botones acción lote (Fin de sabor + Aplicar cambios) y chips de motivo */
+        .lote-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .lote-actions-row .btn-action { margin-top: 0; padding: 12px 8px; font-size: 0.86rem; line-height: 1.25; }
+        .btn-fin-sabor { background: linear-gradient(135deg, #d97706, #ea580c); color: #ffffff; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25); }
+        .fin-motivo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .fin-motivo-chip {
+            padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+            border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-color);
+            cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .fin-motivo-chip.active { background: #ea580c; color: #ffffff; border-color: #fb923c; }
+        @media(max-width: 360px) { .lote-actions-row { grid-template-columns: 1fr; } }
 
         /* Diseño oscuro para pantallas no-operativas basadas en .security-box
            (Gestionar Licencia) — antes se quedaban con fondo claro fijo y el
@@ -685,6 +778,7 @@
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Manzana', 'Manzana', 'producto')">Manzana</div>
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Aloe', 'Aloe', 'producto')">Aloe</div>
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Aloe con Manzana', 'Aloe con Manzana', 'producto')">Aloe con Manzana</div>
+                            <div class="drop-opt" onclick="setDropdown('dd-producto', 'Aloe+Fibra', 'Aloe+Fibra', 'producto')">Aloe+Fibra</div>
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Fresa', 'Fresa', 'producto')">Fresa</div>
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Fresa Mora', 'Fresa Mora', 'producto')">Fresa Mora</div>
                             <div class="drop-opt" onclick="setDropdown('dd-producto', 'Fresa Banano', 'Fresa Banano', 'producto')">Fresa Banano</div>
@@ -717,9 +811,12 @@
                     <input type="text" id="estado-turno-lbl" value="Esperando Inicio..." readonly style="font-weight:bold; color:#0d6efd; text-align:center; background:var(--input-bg);">
                 </div>
             </div>
-            <button id="btn-aplicar-cambio-lote" class="btn-action" style="background-color:#0d6efd; color:white; margin-top:10px;" onclick="aplicarCambioDatosLoteAhora()">✓ APLICAR CAMBIOS AHORA</button>
+            <div class="lote-actions-row">
+                <button id="btn-marcar-fin-sabor" type="button" class="btn-action btn-fin-sabor" onclick="marcarFinSaborActual()">🏁 MARCAR FIN DE SABOR</button>
+                <button id="btn-aplicar-cambio-lote" type="button" class="btn-action" style="background-color:#0d6efd; color:white;" onclick="aplicarCambioDatosLoteAhora()">✓ APLICAR CAMBIOS AHORA</button>
+            </div>
             <div style="font-size:0.74rem; color:#6c757d; text-align:center; margin-top:6px; line-height:1.35;">
-                Registra la hora exacta del cambio de sabor, lote o etiqueta sin alterar el próximo corte automático.
+                <b>Marcar Fin</b> anota cuándo terminó el sabor/lote actual solo en el Historial Oficial y Captura (no altera el Excel). <b>Aplicar Cambios</b> marca el inicio del siguiente sin afectar el próximo corte automático.
             </div>
         </div>
 
@@ -1185,7 +1282,8 @@
                 { nombre: "Fresamoras LALA", dias: 62 }, { nombre: "Fresamoras LP", dias: 62 },
                 { nombre: "Fresa Banano LALA", dias: 62 }, { nombre: "Fresa Banano LP", dias: 62 },
                 { nombre: "Aloe + Manzana LALA", dias: 62 }, { nombre: "Aloe + Manzana LP", dias: 62 },
-                { nombre: "Aloe + Manzana Fibra LALA", dias: 62 }, { nombre: "Aloe + Manzana Fibra LP", dias: 62 }
+                { nombre: "Aloe + Manzana Fibra LALA", dias: 62 }, { nombre: "Aloe + Manzana Fibra LP", dias: 62 },
+                { nombre: "Aloe+Fibra LALA", dias: 62 }, { nombre: "Aloe+Fibra LP", dias: 62 }
             ]}
         }
     };
@@ -1543,7 +1641,8 @@
         Swal.fire({
             title: 'Historial de Versiones',
             html: '<div style="text-align:left; max-height: 350px; overflow-y: auto; font-size: 0.85rem; padding-right: 10px;">' +
-                  '<h4 style="margin-bottom:4px;color:var(--info);">v4.0.33 (Actual) - Visibilidad de contraseña en login y advertencia no bloqueante de horario al iniciar turno</h4><p>Se añade botón táctil con icono SVG inline de ojito (mostrar/ocultar) en la contraseña del inicio de sesión preservando foco y valor offline, y un modal propio no bloqueante en el inicio de turno oficial cuando la hora local del dispositivo no coincide con el rango del turno elegido (A/B/C/A+/A+B), permitiendo corregir al turno esperado o continuar bajo confirmación.</p>' +
+                  '<h4 style="margin-bottom:4px;color:var(--info);">v4.0.34 (Actual) - Balde de merma animado con regla horizontal 0–100%, marcador Fin de Sabor en Historial Oficial y sabor Aloe+Fibra</h4><p>Se rediseña el modal de balde de merma con líquido animado de doble ola, burbujas y control tipo regla horizontal de 0% a 100% en pasos de 5% (~1 L por marca) más botones de ajuste rápido; se añade el botón Marcar Fin de Sabor/Lote exclusivo para Historial Oficial y Captura de Reporte sin modificar el Excel oficial; y se agrega el sabor Aloe+Fibra.</p>' +
+                  '<h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.33 - Visibilidad de contraseña en login y advertencia no bloqueante de horario al iniciar turno</h4><p>Se añade botón táctil con icono SVG inline de ojito (mostrar/ocultar) en la contraseña del inicio de sesión preservando foco y valor offline, y un modal propio no bloqueante en el inicio de turno oficial cuando la hora local del dispositivo no coincide con el rango del turno elegido (A/B/C/A+/A+B), permitiendo corregir al turno esperado o continuar bajo confirmación.</p>' +
                   '<h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.32 - Envío nativo de reportes a Don Milton por Gmail, generador multifile en memoria y confirmación anti-olvidos</h4><p>Envío en un solo toque del Excel de Yogurt, Captura de Reporte y Excel de Cestas adjuntos directamente a la app de Gmail del operador mediante FileProvider nativo seguro; soporte Web con Web Share API multifile y Gmail Web; y recordatorio inteligente para evitar cerrar el turno sin enviar los reportes oficiales.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.31 - Edición completa de horarios en Paros y Cestas, reordenamiento cronológico inteligente por turno y persistencia optimizada</h4><p>Campos de hora accesibles y táctiles en ventanas flotantes (eliminando bloqueos por diálogos nativos del sistema), cálculo automático de minutos en tiempo real en la bitácora de paros, visualización del total acumulado de tiempo muerto y reordenamiento cronológico preciso según el turno activo (Turno 1: 07:00, Turno 2: 15:00, Turno 3: 23:00 con cruce de medianoche).</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.30 - Selector táctil acordeón in-flow para modales (Paros, Compañeros, Máquinas), erradicación de colisiones de botones y fijación de scroll</h4><p>Transformación del menú a un acordeón integrado en el flujo natural del DOM (position: relative) que empuja hacia abajo los botones de acción (.swal2-actions) evitando superposiciones, con borde cian neón, búsqueda rápida (>4 opciones) y control estricto del scroll de fondo.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.29 - Motor de selectores adheridos in-place y preservación de keystore fija</h4><p>Sustitución de la hoja inferior externa por selectores táctiles nativos embebidos directamente en el DOM de cada modal/formulario con filtrado en vivo, prevención de cierre accidental en SweetAlert2 y bloqueo estricto del scroll de página durante la selección.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.28 - Keystore de actualización fija, descarga nativa en segundo plano y alertas horarias en Kotlin</h4><p>Firma SHA-256 permanente para actualización de APK sin perder datos, puente nativo MediaStore.Downloads con notificaciones táctiles, selector modal Dark Slate / Neón para menús desplegables en burbuja flotante y monitor nativo de Production Pack en Kotlin.</p><h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.27 - Registro nativo de diagnóstico de logs, blindaje del selector de archivos en HyperOS/Android y persistencia optimizada</h4>' +
                   '<p>Módulo de auditoría nativa en tiempo real en MainActivity, captura de consola Web, resolución a prueba de congelamiento en el selector de respaldos y permisos de URI content:// en Xiaomi/HyperOS.</p>' +
                   '<h4 style="margin-bottom:4px;color:var(--text-color);">v4.0.26 - Editor y orden cronológico de Cestas</h4>' +
@@ -2886,7 +2985,8 @@
             if (rr && rr.producto && rr.etiqueta && rr.lote &&
                 rr.tipoEspecial !== 'LAVADO_INICIO' &&
                 rr.tipoEspecial !== 'LAVADO_FIN' &&
-                rr.tipoEspecial !== 'MERMA_DIRECTA') {
+                rr.tipoEspecial !== 'MERMA_DIRECTA' &&
+                rr.tipoEspecial !== 'FIN_SABOR') {
                 anterior = rr;
                 break;
             }
@@ -2941,6 +3041,126 @@
                 text: 'Quedó registrado a las ' + horaStr + '. El próximo corte automático no fue modificado.',
                 icon: 'success',
                 timer: 2600,
+                showConfirmButton: false
+            });
+        });
+    }
+
+    var _finSaborMotivoSel = '';
+
+    function seleccionarMotivoFinSabor(motivo, btn) {
+        if (_finSaborMotivoSel === motivo) {
+            _finSaborMotivoSel = '';
+        } else {
+            _finSaborMotivoSel = motivo;
+        }
+        document.querySelectorAll('.fin-motivo-chip').forEach(function(el) {
+            if (_finSaborMotivoSel && el.getAttribute('data-motivo') === _finSaborMotivoSel) el.classList.add('active');
+            else el.classList.remove('active');
+        });
+    }
+
+    // v4.0.34: Marca el fin del sabor/lote/etiqueta actual SOLO en Historial Oficial y Captura.
+    // El Excel oficial omite estos registros para conservar su formato exacto.
+    function marcarFinSaborActual() {
+        if (turnoActivo === "") {
+            return Swal.fire('Atención', 'Debes iniciar un Turno Oficial antes de marcar la finalización de un sabor.', 'warning');
+        }
+
+        var activo = null;
+        for (var i = registros.length - 1; i >= 0; i--) {
+            var rr = registros[i];
+            if (rr && rr.producto &&
+                rr.tipoEspecial !== 'LAVADO_INICIO' &&
+                rr.tipoEspecial !== 'LAVADO_FIN' &&
+                rr.tipoEspecial !== 'MERMA_DIRECTA' &&
+                rr.tipoEspecial !== 'FIN_SABOR') {
+                activo = rr;
+                break;
+            }
+        }
+
+        var prodActual = (activo && activo.producto && activo.producto !== '—') ? activo.producto : getProductName();
+        var etiActual = (activo && activo.etiqueta && activo.etiqueta !== '—') ? activo.etiqueta : (document.getElementById('etiqueta').value || '—');
+        var loteActual = (activo && activo.lote && activo.lote !== '—') ? activo.lote : ((document.getElementById('lote').value || '').trim() || '—');
+
+        if (!prodActual || prodActual === '—') {
+            return Swal.fire('Sin sabor activo', 'Selecciona o aplica un sabor antes de marcar su finalización.', 'warning');
+        }
+
+        var ahora = new Date();
+        var horaDefault = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+        _finSaborMotivoSel = '';
+
+        var motivos = ['Cambio de sabor', 'Cambio de lote', 'Cambio de etiqueta', 'Fin de corrida'];
+        var chipsHtml = motivos.map(function(m) {
+            return '<button type="button" class="fin-motivo-chip" data-motivo="' + _esc(m) + '" onclick="seleccionarMotivoFinSabor(\'' + m + '\', this)">' + m + '</button>';
+        }).join('');
+
+        var htmlFin = '<div style="text-align:left; font-size:0.88rem; line-height:1.45;">' +
+            '<div style="background:var(--input-bg); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; margin-bottom:12px;">' +
+                '<div><b>Sabor:</b> ' + _esc(prodActual) + '</div>' +
+                '<div><b>Etiqueta:</b> ' + _esc(etiActual) + ' &nbsp;|&nbsp; <b>Lote:</b> ' + _esc(loteActual) + '</div>' +
+            '</div>' +
+            '<label for="fin-sabor-hora" style="display:block; font-weight:700; margin-bottom:4px;">Hora de finalización (HH:MM)</label>' +
+            '<input id="fin-sabor-hora" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="' + horaDefault + '" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--input-border); background:var(--input-bg); color:var(--text-color); font-size:1.05rem; font-weight:800; text-align:center; letter-spacing:1px;">' +
+            '<div style="margin-top:10px; font-weight:700; font-size:0.8rem;">Motivo (opcional):</div>' +
+            '<div class="fin-motivo-chips">' + chipsHtml + '</div>' +
+            '<div style="margin-top:10px; font-size:0.76rem; opacity:0.8;">Solo se mostrará en el <b>Historial Oficial</b> y en la <b>Captura de Reporte</b>. El Excel oficial no se modifica.</div>' +
+        '</div>';
+
+        Swal.fire({
+            title: '🏁 Marcar Fin de Sabor',
+            html: htmlFin,
+            showCancelButton: true,
+            confirmButtonText: '🏁 Registrar Fin',
+            confirmButtonColor: '#ea580c',
+            cancelButtonText: 'Cancelar',
+            didOpen: function() {
+                var inp = document.getElementById('fin-sabor-hora');
+                if (inp) {
+                    inp.addEventListener('input', function() {
+                        var digits = this.value.replace(/\D/g, '').slice(0, 4);
+                        this.value = digits.length > 2 ? (digits.slice(0, 2) + ':' + digits.slice(2)) : digits;
+                    });
+                }
+            },
+            preConfirm: function() {
+                var inp = document.getElementById('fin-sabor-hora');
+                var h = inp ? inp.value.trim() : '';
+                if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) {
+                    Swal.showValidationMessage('Ingresa una hora válida en formato HH:MM (ej. 22:20).');
+                    return false;
+                }
+                return { hora: h, motivo: _finSaborMotivoSel };
+            }
+        }).then(function(res) {
+            if (!res.isConfirmed || !res.value) return;
+            var hFin = res.value.hora;
+            var mot = res.value.motivo || '';
+            var txtEsp = 'FIN DE ' + prodActual + (etiActual && etiActual !== '—' ? (' ' + etiActual) : '') +
+                (loteActual && loteActual !== '—' ? (' (Lote ' + loteActual + ')') : '') +
+                (mot ? (' · ' + mot) : '');
+
+            registros.push({
+                hora: hFin,
+                tipoEspecial: 'FIN_SABOR',
+                producto: prodActual,
+                etiqueta: etiActual,
+                lote: loteActual,
+                motivoFin: mot,
+                textoEspecial: txtEsp
+            });
+
+            ordenarRegistrosCronologicamente();
+            guardarEnMemoria();
+            renderizarTabla();
+
+            Swal.fire({
+                title: 'Finalización marcada',
+                text: prodActual + ' finalizado a las ' + hFin + ' (solo en Historial Oficial y Captura).',
+                icon: 'success',
+                timer: 2400,
                 showConfirmButton: false
             });
         });
@@ -3652,64 +3872,177 @@
 
     var _fraccionBaldeSeleccionada = 1;
 
+    function _construirReglaMermaHtml() {
+        var ticks = '';
+        for (var v = 0; v <= 100; v += 5) {
+            var esMayor = (v % 10 === 0);
+            ticks += '<div class="merma-tick' + (esMayor ? ' major' : '') + '" data-tick="' + v + '">' +
+                '<span class="merma-tick-bar"></span>' +
+                (esMayor ? '<span class="merma-tick-num">' + v + '</span>' : '') +
+            '</div>';
+        }
+        return ticks;
+    }
+
     function registrarMermaInmediata() {
         if(turnoActivo === "") return Swal.fire('Atención', 'Inicia el turno primero para registrar la merma.', 'warning');
         _fraccionBaldeSeleccionada = 1;
-        var htmlCont = `<div style="display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:5px;">
-            <svg width="110" height="130" viewBox="0 0 110 130">
-                <defs>
-                    <clipPath id="baldeClip"><path d="M20,22 L90,22 L78,120 L32,120 Z"/></clipPath>
-                </defs>
-                <rect id="balde-fill-rect" x="20" y="120" width="70" height="0" fill="#0d6efd" clip-path="url(#baldeClip)" style="transition: y 0.35s ease, height 0.35s ease;"/>
-                <path d="M20,22 L90,22 L78,120 L32,120 Z" fill="none" stroke="var(--text-color)" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M14,22 L96,22" stroke="var(--text-color)" stroke-width="4" stroke-linecap="round"/>
-                <path d="M25,22 Q55,-10 85,22" fill="none" stroke="var(--text-color)" stroke-width="3"/>
-            </svg>
-            <div id="balde-porcentaje-label" style="font-weight:bold; font-size:1.1rem;">¿Qué tan lleno está el balde?</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%;">
-                <button type="button" class="btn-fraccion-balde" onclick="seleccionarFraccionBalde(0.25, event)" style="flex:1; min-width:60px; padding:10px 6px; border-radius:10px; border:2px solid var(--border-color); background:var(--input-bg); color:var(--text-color); font-weight:bold; cursor:pointer;">25%</button>
-                <button type="button" class="btn-fraccion-balde" onclick="seleccionarFraccionBalde(0.5, event)" style="flex:1; min-width:60px; padding:10px 6px; border-radius:10px; border:2px solid var(--border-color); background:var(--input-bg); color:var(--text-color); font-weight:bold; cursor:pointer;">50%</button>
-                <button type="button" class="btn-fraccion-balde" onclick="seleccionarFraccionBalde(0.75, event)" style="flex:1; min-width:60px; padding:10px 6px; border-radius:10px; border:2px solid var(--border-color); background:var(--input-bg); color:var(--text-color); font-weight:bold; cursor:pointer;">75%</button>
-                <button type="button" class="btn-fraccion-balde" onclick="seleccionarFraccionBalde(1, event)" style="flex:1; min-width:70px; padding:10px 6px; border-radius:10px; border:2px solid var(--info); background:var(--info); color:white; font-weight:bold; cursor:pointer;">100% Lleno</button>
+        var htmlCont = `<div class="merma-modal-wrap">
+            <div class="merma-bucket-stage">
+                <svg class="merma-bucket-svg" viewBox="0 0 152 156" aria-hidden="true">
+                    <defs>
+                        <clipPath id="baldeClip">
+                            <path d="M31,42 L121,42 L107,138 C106.5,141.5 103.5,144 100,144 L52,144 C48.5,144 45.5,141.5 45,138 Z"/>
+                        </clipPath>
+                        <linearGradient id="baldeLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="52%" stop-color="#8b5cf6"/>
+                            <stop offset="100%" stop-color="#c026d3"/>
+                        </linearGradient>
+                        <linearGradient id="baldeLiquidBack" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.72"/>
+                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.5"/>
+                        </linearGradient>
+                        <linearGradient id="baldeBodyGlass" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+                            <stop offset="28%" stop-color="rgba(255,255,255,0.06)"/>
+                            <stop offset="75%" stop-color="rgba(15,23,42,0.06)"/>
+                            <stop offset="100%" stop-color="rgba(255,255,255,0.14)"/>
+                        </linearGradient>
+                        <linearGradient id="baldeRimGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#cbd5e1"/>
+                            <stop offset="50%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="76" cy="148" rx="40" ry="5.5" fill="rgba(15,23,42,0.25)"/>
+                    <path d="M35,38 C37,8 115,8 117,38" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M62,15 L90,15" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M31,42 L121,42 L107,138 C106.5,141.5 103.5,144 100,144 L52,144 C48.5,144 45.5,141.5 45,138 Z" fill="rgba(148,163,184,0.12)"/>
+                    <g clip-path="url(#baldeClip)">
+                        <g id="balde-liquid-group" style="transform: translateY(104px);">
+                            <g class="merma-wave-back">
+                                <path d="M0,4 Q20,-3 40,4 T80,4 T120,4 T160,4 T200,4 T240,4 L240,126 L0,126 Z" fill="url(#baldeLiquidBack)"/>
+                            </g>
+                            <g class="merma-wave-front">
+                                <path d="M0,7 Q20,13 40,7 T80,7 T120,7 T160,7 T200,7 T240,7 L240,126 L0,126 Z" fill="url(#baldeLiquidGrad)"/>
+                            </g>
+                            <g id="balde-bubbles">
+                                <circle class="merma-bubble b1" cx="58" cy="54" r="3" fill="rgba(255,255,255,0.65)"/>
+                                <circle class="merma-bubble b2" cx="84" cy="64" r="2.3" fill="rgba(255,255,255,0.55)"/>
+                                <circle class="merma-bubble b3" cx="72" cy="48" r="2" fill="rgba(255,255,255,0.6)"/>
+                            </g>
+                        </g>
+                        <path d="M37,45 L49,45 L56,138 L47,138 Z" fill="rgba(255,255,255,0.18)"/>
+                    </g>
+                    <path d="M31,42 L121,42 L107,138 C106.5,141.5 103.5,144 100,144 L52,144 C48.5,144 45.5,141.5 45,138 Z" fill="url(#baldeBodyGlass)" stroke="var(--text-color)" stroke-width="2.6" stroke-linejoin="round" opacity="0.88"/>
+                    <g stroke="var(--text-color)" stroke-width="1.3" stroke-linecap="round" opacity="0.55">
+                        <line x1="99" y1="67" x2="108" y2="67"/>
+                        <line x1="96" y1="92" x2="105" y2="92"/>
+                        <line x1="93" y1="117" x2="102" y2="117"/>
+                    </g>
+                    <rect x="23" y="34" width="106" height="9" rx="4.5" fill="url(#baldeRimGrad)" stroke="var(--text-color)" stroke-width="1.8"/>
+                    <circle cx="32" cy="39" r="3" fill="#64748b"/>
+                    <circle cx="120" cy="39" r="3" fill="#64748b"/>
+                </svg>
+            </div>
+            <div class="merma-readout-row">
+                <button type="button" class="merma-nudge-btn" onclick="ajustarMermaPaso(-5)" aria-label="Restar 5 por ciento">-5</button>
+                <div class="merma-readout-pill">
+                    <span id="balde-porcentaje-label" class="merma-readout-pct">100%</span>
+                    <span id="balde-litros-label" class="merma-readout-liters">~20.0 L de 20 L</span>
+                </div>
+                <button type="button" class="merma-nudge-btn" onclick="ajustarMermaPaso(5)" aria-label="Sumar 5 por ciento">+5</button>
+            </div>
+            <div class="merma-ruler-card">
+                <div class="merma-range-wrap">
+                    <input type="range" id="merma-range-slider" class="merma-range" min="0" max="100" step="5" value="100" oninput="actualizarMermaDesdeSlider(this.value)" onchange="actualizarMermaDesdeSlider(this.value)" aria-label="Porcentaje de llenado del balde">
+                </div>
+                <div class="merma-ruler-ticks" id="merma-ruler-ticks">${_construirReglaMermaHtml()}</div>
+            </div>
+            <div class="merma-quick-row">
+                <button type="button" class="btn-fraccion-balde" data-frac="0.25" onclick="seleccionarFraccionBalde(0.25, event)">25%</button>
+                <button type="button" class="btn-fraccion-balde" data-frac="0.5" onclick="seleccionarFraccionBalde(0.5, event)">50%</button>
+                <button type="button" class="btn-fraccion-balde" data-frac="0.75" onclick="seleccionarFraccionBalde(0.75, event)">75%</button>
+                <button type="button" class="btn-fraccion-balde selected" data-frac="1" onclick="seleccionarFraccionBalde(1, event)">100%</button>
             </div>
         </div>`;
         Swal.fire({
             title: '🪣 Registrar Balde de Merma',
             html: htmlCont,
             showCancelButton: true,
-            confirmButtonText: 'Registrar',
+            confirmButtonText: 'Registrar Merma',
             cancelButtonText: 'Cancelar',
-            didOpen: function() { actualizarVisualBalde(1); }
+            didOpen: function() { actualizarVisualBalde(1); },
+            preConfirm: function() {
+                if (_fraccionBaldeSeleccionada <= 0) {
+                    Swal.showValidationMessage('Mueve la regla por encima de 0% para registrar merma.');
+                    return false;
+                }
+                return _fraccionBaldeSeleccionada;
+            }
         }).then(function(res) {
             if (res.isConfirmed) {
                 var ahora = new Date(); var horaStr = String(ahora.getHours()).padStart(2, '0') + ":" + String(ahora.getMinutes()).padStart(2, '0');
                 var frac = _fraccionBaldeSeleccionada;
                 var pct = Math.round(frac * 100);
-                var texto = (frac >= 1) ? "Se descartó 1 Balde de Merma en Línea (lleno)" : "Se descartó un Balde de Merma en Línea (~" + pct + "% lleno, ~" + (frac * 20).toFixed(1) + " L)";
+                var texto = (frac >= 1) ? "Se descartó 1 Balde de Merma en Línea (100% lleno, ~20.0 L)" : "Se descartó un Balde de Merma en Línea (~" + pct + "% lleno, ~" + (frac * 20).toFixed(1) + " L)";
                 registros.push({ hora: horaStr, lote: document.getElementById('lote').value || "—", tipoEspecial: 'MERMA_DIRECTA', textoEspecial: texto, fraccionBalde: frac });
                 ordenarRegistrosCronologicamente(); guardarEnMemoria(); renderizarTabla(); if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
             }
         });
     }
 
+    function actualizarMermaDesdeSlider(valorPct) {
+        var pct = Math.max(0, Math.min(100, Math.round(Number(valorPct) || 0)));
+        _fraccionBaldeSeleccionada = pct / 100;
+        actualizarVisualBalde(_fraccionBaldeSeleccionada);
+    }
+
+    function ajustarMermaPaso(deltaPct) {
+        var actualPct = Math.round(_fraccionBaldeSeleccionada * 100);
+        var nuevoPct = Math.max(0, Math.min(100, actualPct + deltaPct));
+        actualizarMermaDesdeSlider(nuevoPct);
+    }
+
     function seleccionarFraccionBalde(frac, evt) {
-        _fraccionBaldeSeleccionada = frac;
-        actualizarVisualBalde(frac);
-        document.querySelectorAll('.btn-fraccion-balde').forEach(function(btn) {
-            btn.style.background = 'var(--input-bg)'; btn.style.color = 'var(--text-color)'; btn.style.borderColor = 'var(--border-color)';
-        });
-        if (evt && evt.target) { evt.target.style.background = 'var(--info)'; evt.target.style.color = 'white'; evt.target.style.borderColor = 'var(--info)'; }
+        var f = Math.max(0, Math.min(1, Number(frac) || 0));
+        _fraccionBaldeSeleccionada = f;
+        actualizarVisualBalde(f);
     }
 
     function actualizarVisualBalde(frac) {
-        var rect = document.getElementById('balde-fill-rect');
-        var label = document.getElementById('balde-porcentaje-label');
-        if (!rect) return;
-        var alturaTotal = 98; // desde y=22 hasta y=120
-        var alturaLlena = alturaTotal * frac;
-        rect.setAttribute('y', 120 - alturaLlena);
-        rect.setAttribute('height', alturaLlena);
-        if (label) label.innerText = Math.round(frac * 100) + '% lleno (~' + (frac * 20).toFixed(1) + ' L de 20 L)';
+        var f = Math.max(0, Math.min(1, Number(frac) || 0));
+        var pct = Math.round(f * 100);
+        var liqGroup = document.getElementById('balde-liquid-group');
+        var bubbles = document.getElementById('balde-bubbles');
+        var labelPct = document.getElementById('balde-porcentaje-label');
+        var labelLit = document.getElementById('balde-litros-label');
+        var slider = document.getElementById('merma-range-slider');
+
+        if (liqGroup) {
+            // Rango útil dentro del clipPath del balde: y=42 (100%) hasta y=146 (0%)
+            var offsetY = 146 - (104 * f);
+            liqGroup.style.transform = 'translateY(' + offsetY.toFixed(1) + 'px)';
+        }
+        if (bubbles) {
+            bubbles.style.display = (pct >= 15) ? '' : 'none';
+        }
+        if (labelPct) labelPct.innerText = pct + '%';
+        if (labelLit) labelLit.innerText = '~' + (f * 20).toFixed(1) + ' L de 20 L';
+        if (slider) {
+            slider.value = String(pct);
+            slider.style.setProperty('--merma-pct', pct + '%');
+        }
+        document.querySelectorAll('#merma-ruler-ticks .merma-tick').forEach(function(tk) {
+            var tv = parseInt(tk.getAttribute('data-tick'), 10);
+            tk.classList.toggle('active', tv <= pct && pct > 0);
+            tk.classList.toggle('current', tv === pct);
+        });
+        document.querySelectorAll('.btn-fraccion-balde').forEach(function(btn) {
+            var bf = Math.round((parseFloat(btn.getAttribute('data-frac')) || 0) * 100);
+            btn.classList.toggle('selected', bf === pct);
+        });
     }
 
     function actualizarPantallaContadores() {
@@ -3977,6 +4310,54 @@
             return;
         }
 
+        if (r.tipoEspecial === 'FIN_SABOR') {
+            var htmlFinEdit = '<div style="text-align:left; font-size:0.9rem;">' +
+                '<label><b>Hora (HH:MM):</b></label><input id="edit-fin-hora" type="text" inputmode="numeric" maxlength="5" class="swal2-input" style="margin:4px 0 10px 0; width:90%;" value="' + _esc(r.hora || '') + '">' +
+                '<label><b>Sabor / Producto:</b></label><input id="edit-fin-producto" class="swal2-input" style="margin:4px 0 10px 0; width:90%;" value="' + _esc(r.producto || '') + '">' +
+                '<label><b>Etiqueta:</b></label><input id="edit-fin-etiqueta" class="swal2-input" style="margin:4px 0 10px 0; width:90%;" value="' + _esc(r.etiqueta || '') + '">' +
+                '<label><b>Lote:</b></label><input id="edit-fin-lote" class="swal2-input" style="margin:4px 0 10px 0; width:90%;" value="' + _esc(r.lote || '') + '">' +
+                '<label><b>Motivo (opcional):</b></label><input id="edit-fin-motivo" class="swal2-input" style="margin:4px 0 6px 0; width:90%;" value="' + _esc(r.motivoFin || '') + '">' +
+            '</div>';
+            Swal.fire({
+                title: '✏️ Editar Fin de Sabor / Lote',
+                html: htmlFinEdit,
+                showCancelButton: true,
+                confirmButtonText: 'Guardar Cambios',
+                preConfirm: function() {
+                    var hora = document.getElementById('edit-fin-hora').value.trim();
+                    var producto = document.getElementById('edit-fin-producto').value.trim();
+                    var etiqueta = document.getElementById('edit-fin-etiqueta').value.trim() || '—';
+                    var lote = document.getElementById('edit-fin-lote').value.trim() || '—';
+                    var motivo = document.getElementById('edit-fin-motivo').value.trim();
+                    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) {
+                        Swal.showValidationMessage('La hora debe tener formato HH:MM, por ejemplo 22:20.');
+                        return false;
+                    }
+                    if (!producto) {
+                        Swal.showValidationMessage('El sabor/producto no puede quedar vacío.');
+                        return false;
+                    }
+                    return { hora: hora, producto: producto, etiqueta: etiqueta, lote: lote, motivo: motivo };
+                }
+            }).then(function(res) {
+                if (!res.isConfirmed || !res.value) return;
+                var v = res.value;
+                registros[index].hora = v.hora;
+                registros[index].producto = v.producto;
+                registros[index].etiqueta = v.etiqueta;
+                registros[index].lote = v.lote;
+                registros[index].motivoFin = v.motivo;
+                registros[index].textoEspecial = 'FIN DE ' + v.producto + (v.etiqueta && v.etiqueta !== '—' ? (' ' + v.etiqueta) : '') +
+                    (v.lote && v.lote !== '—' ? (' (Lote ' + v.lote + ')') : '') +
+                    (v.motivo ? (' · ' + v.motivo) : '');
+                ordenarRegistrosCronologicamente();
+                guardarEnMemoria();
+                renderizarTabla();
+                Swal.fire('Guardado', 'La finalización quedó actualizada.', 'success');
+            });
+            return;
+        }
+
         var htmlCont = '<div style="text-align:left; font-size:0.9rem;">' +
             '<label><b>Hora (HH:MM):</b></label><input id="edit-esp-hora" class="swal2-input" style="margin:4px 0 12px 0; width:90%;" value="' + r.hora + '">' +
             '<label><b>Lote:</b></label><input id="edit-esp-lote" class="swal2-input" style="margin:4px 0 12px 0; width:90%;" value="' + r.lote + '">' +
@@ -4067,6 +4448,14 @@
             var r=registros[i];
             if (!r.tipoEspecial && _firmaYogurt(r)===firmaAnterior) {
                 r.producto=nuevos.producto; r.etiqueta=nuevos.etiqueta; r.lote=nuevos.lote; tocados++;
+            } else if (r.tipoEspecial === 'FIN_SABOR' &&
+                       String(r.lote||'')===String(loteAnterior||'') &&
+                       String(r.producto||'')===String(prodAnterior||'')) {
+                r.producto = nuevos.producto; r.etiqueta = nuevos.etiqueta; r.lote = nuevos.lote;
+                r.textoEspecial = 'FIN DE ' + r.producto + (r.etiqueta && r.etiqueta !== '—' ? (' ' + r.etiqueta) : '') +
+                    (r.lote && r.lote !== '—' ? (' (Lote ' + r.lote + ')') : '') +
+                    (r.motivoFin ? (' · ' + r.motivoFin) : '');
+                tocados++;
             } else if (r.tipoEspecial && r.tipoEspecial!=='CAMBIO_DATOS' &&
                        String(r.lote||'')===String(loteAnterior||'')) {
                 r.lote=nuevos.lote; tocados++;
@@ -4222,6 +4611,16 @@
                 var trMer = document.createElement('tr'); trMer.className = "merma-row";
                 trMer.innerHTML = '<td style="font-weight:bold; cursor:pointer;" onclick="abrirMenuOpcionesFila(' + i + ')">' + reg.hora + '</td><td colspan="5">🪣 ' + reg.textoEspecial + ' (Lote: ' + reg.lote + ')</td>';
                 tbody.appendChild(trMer); continue;
+            }
+            if (reg.tipoEspecial === 'FIN_SABOR') {
+                var trFin = document.createElement('tr'); trFin.className = "fin-sabor-row";
+                var detalleFin = (reg.producto ? (reg.producto + (reg.etiqueta && reg.etiqueta !== '—' ? (' ' + reg.etiqueta) : '')) : '') +
+                    (reg.lote && reg.lote !== '—' ? (' · Lote ' + reg.lote) : '') +
+                    (reg.motivoFin ? (' (' + reg.motivoFin + ')') : '');
+                trFin.innerHTML = '<td style="font-weight:bold; cursor:pointer;" onclick="abrirMenuOpcionesFila(' + i + ')">' + _esc(reg.hora) + '</td>' +
+                    '<td colspan="5" style="text-align:left;">🏁 <b>FIN DE SABOR / LOTE:</b> ' + _esc(detalleFin || reg.textoEspecial) + '</td>';
+                tbody.appendChild(trFin);
+                continue;
             }
             if (reg.tipoEspecial === 'CAMBIO_DATOS') {
                 var trCambio = document.createElement('tr'); trCambio.className = "change-row";
@@ -4470,7 +4869,7 @@
 
                 for (var i = 0; i < rTarget.length; i++) {
                     var r = rTarget[i];
-                    if (r.tipoEspecial === 'MERMA_DIRECTA') continue;
+                    if (r.tipoEspecial === 'MERMA_DIRECTA' || r.tipoEspecial === 'FIN_SABOR') continue;
                     var currentSignature = (r.tipoEspecial && r.tipoEspecial !== 'CAMBIO_DATOS')
                         ? ("LAVADO|" + r.lote)
                         : (r.producto + "|" + r.etiqueta + "|" + r.lote);
@@ -5169,7 +5568,7 @@
 
                     for (var i = 0; i < rTarget.length; i++) {
                         var r = rTarget[i];
-                        if (r.tipoEspecial === 'MERMA_DIRECTA') continue;
+                        if (r.tipoEspecial === 'MERMA_DIRECTA' || r.tipoEspecial === 'FIN_SABOR') continue;
                         var currentSignature = (r.tipoEspecial && r.tipoEspecial !== 'CAMBIO_DATOS')
                             ? ("LAVADO|" + r.lote)
                             : (r.producto + "|" + r.etiqueta + "|" + r.lote);
@@ -5835,7 +6234,7 @@
         Swal.fire({ title: '⚙️ Ajustes', html: html, showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Cerrar' });
     }
 
-    var APP_VERSION = "4.0.33";
+    var APP_VERSION = "4.0.34";
 
     function mostrarAppPrincipal() {
         try {
